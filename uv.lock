@@ -1096,7 +1096,7 @@ wheels = [
 [[package]]
 name = "reservation-sync"
 version = "0.1.0"
-source = { editable = "." }
+source = { virtual = "." }
 dependencies = [
     { name = "alembic" },
     { name = "asyncpg" },

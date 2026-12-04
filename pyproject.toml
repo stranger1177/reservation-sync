@@ -1,7 +1,7 @@
 [project]
 name = "reservation-sync"
 version = "0.1.0"
-description = "Add your description here"
+description = "Hotel Reservation Sync & Payment Reconciliation Service"
 readme = "README.md"
 authors = [
     { name = "shravan", email = "shravansajani@gmail.com" }
@@ -33,3 +33,6 @@ dev = [
     "pytest-asyncio>=1.5.0",
     "ruff>=0.17.6",
 ]
+
+[tool.uv]
+package = false
