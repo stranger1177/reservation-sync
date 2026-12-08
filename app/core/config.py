@@ -11,4 +11,4 @@ class Settings(BaseSettings):
     environment: str = "local"
 
 
-settings = Settings(database_url="testdb", jwt_secret="secret", environment="UAT")
+settings = Settings()
