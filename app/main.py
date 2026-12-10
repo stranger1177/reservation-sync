@@ -1,6 +1,7 @@
-from fastapi import FastAPI, Depends
+import uuid
+from fastapi import FastAPI, Depends, Request, Response
 from fastapi.responses import JSONResponse
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -8,6 +9,9 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.db.session import get_session, engine
 from app.api.v1.router import router
+from app.core.correlation import correlation_id
+
+CORRELATION_HEADER = "X-Correlation-ID"
 
 
 @asynccontextmanager
@@ -19,6 +23,34 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 app = FastAPI(lifespan=lifespan)
 
 app.include_router(router=router, prefix="/api/v1")
+
+
+def _resolve_correlation_id(incoming: str | None) -> str:
+    if incoming is not None:
+        try:
+            return str(uuid.UUID(incoming))
+        except ValueError:
+            pass
+
+    return str(uuid.uuid4())
+
+
+@app.middleware("http")
+async def correlation_id_middleware(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+
+    cid = _resolve_correlation_id(request.headers.get(CORRELATION_HEADER))
+    token = correlation_id.set(cid)
+
+    try:
+        response = await call_next(request)
+    finally:
+        correlation_id.reset(token)
+
+    response.headers[CORRELATION_HEADER] = cid
+
+    return response
 
 
 @app.get("/health")
