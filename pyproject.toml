@@ -18,13 +18,6 @@ dependencies = [
     "uvicorn[standard]>=0.55.0",
 ]
 
-[project.scripts]
-reservation-sync = "reservation_sync:main"
-
-[build-system]
-requires = ["uv_build>=0.13.12,<0.14.0"]
-build-backend = "uv_build"
-
 [dependency-groups]
 dev = [
     "mypy>=2.4.1",
@@ -36,3 +29,16 @@ dev = [
 
 [tool.uv]
 package = false
+
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
