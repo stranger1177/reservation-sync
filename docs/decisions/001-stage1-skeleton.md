@@ -1,0 +1,7 @@
+# 0001 — Project skeleton, health probes and container setup
+
+- **Chose:** separate liveness (`/health`, no dependencies) and readiness (`/ready`, `SELECT 1`, 503 on failure) probes. **Rejected:** a single health check that includes the database, because a database outage would restart every replica in a loop and slow down recovery.
+- **Chose:** one async engine per process, and one session per request via an `Annotated` dependency (`SessionDep`). **Rejected:** a shared module-level session, because `AsyncSession` isn't safe to share between concurrent tasks and it would never return its connection to the pool.
+- **Chose:** correlation ID in a `ContextVar`, accepting the incoming header only if it's a valid UUID. **Rejected:** a global or `threading.local` (requests share one thread under asyncio) and trusting the raw header (risk of log injection or flooding).
+- **Chose:** a multi-stage Dockerfile with uv pinned to the lock-file version, `--frozen` installs and a non-root user; Compose waits on a Postgres healthcheck. **Rejected:** a single-stage image running as root, and plain `depends_on`, which only waits for the container to start, not for Postgres to be ready.
+- **Chose:** ruff, mypy `--strict` and pre-commit from day one, with `package = false` because this is a deployable service, not a library. **Trade-off:** strict typing costs some effort on every function, but it's far cheaper to start strict than to add it later.
